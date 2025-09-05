@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Querés salir conmigo?</title>
+<style>
+  html, body {
+    font-size: 16px;
+    font-weight: 400;
+    color: rgb(255, 255, 255);
+    text-align: start;
+    background-color: rgb(11, 12, 42);
+    border-radius: 0px;
+    margin: 0px;
+    padding: 0px;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+  }
+
+  .container { 
+    text-align:center; z-index:2; 
+    font-size: 16px;
+    font-weight: 400;
+    color: rgb(255, 255, 255);
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 0px;
+    margin: 0px;
+    padding: 0px 69px 119px;
+  }
+
+  h1 { font-size:2em; color:#FFD700; margin-bottom:20px; }
+
+  button {
+    padding:15px 30px; margin:10px; font-size:1em; border:none; border-radius:8px;
+    cursor:pointer; transition: transform 0.2s;
+  }
+  button:hover { transform:scale(1.1); }
+  .yes { 
+    background-color:#4CAF50; color:white;
+    font-size: 16px;
+    font-weight: 400;
+    color: rgb(255, 255, 255);
+    text-align: center;
+    background-color: rgb(76, 175, 80);
+    border-radius: 8px;
+    margin: 10px;
+    padding: 15px 30px;
+  }
+  .no { background-color:#f44336; color:white; }
+
+  .form-container { display:none; color:#FF69B4; font-size:1.5em; margin-top:20px; text-align:center; }
+
+  #regaloBtn {
+    display:none; position:fixed; top:20px; right:20px; padding:12px 25px; font-size:1em;
+    border:none; border-radius:8px; background-color:#FF69B4; color:white; cursor:pointer; z-index:3;
+  }
+
+  #terminal { position:absolute; top:0; left:0; width:100%; height:100%; overflow:hidden; z-index:0; display:none; }
+  .text-container {
+    white-space:nowrap; font-family:monospace; font-size:20px; opacity:0.8;
+    color:#FF69B4; position:absolute; left:0; top:0; cursor:pointer;
+    transition: transform 0.8s, opacity 0.8s;
+  }
+
+  #loveContainer { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+  .love-text { position:absolute; font-size:24px; animation-name: floatLove; animation-timing-function: linear; }
+  @keyframes floatLove { 0% { transform: translateY(0); opacity:1; } 100% { transform: translateY(100vh); opacity:0; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>¿Querés salir conmigo? Te extraño mucho :(</h1>
+  <button class="yes">Sí</button>
+  <button class="no">No</button>
+
+  <div class="form-container">
+    En serio? AAAHH QUE EMOCION.<br>
+    Dónde, cuándo y a qué hora?<br>
+    Mandame tu respuesta por Instagram, te amo &lt;3
+  </div>
+</div>
+
+<button id="regaloBtn">Regalito 🎁</button>
+<div id="terminal"></div>
+<div id="loveContainer"></div>
+<audio id="backgroundAudio" src="tu_audio.mp3" loop></audio>
+
+<script>
+const yesBtn = document.querySelector('.yes');
+const noBtn = document.querySelector('.no');
+const formContainer = document.querySelector('.form-container');
+const container = document.querySelector('.container');
+const regaloBtn = document.getElementById('regaloBtn');
+const terminal = document.getElementById('terminal');
+const loveContainer = document.getElementById('loveContainer');
+const audioElement = document.getElementById('backgroundAudio');
+
+let flowers = [];
+let flowerInterval = null;
+let isFlowerAnimationActive = false;
+const canvas = document.createElement('canvas');
+document.body.appendChild(canvas);
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+canvas.style.fontSize = '16px';
+canvas.style.fontWeight = '400';
+canvas.style.color = 'rgb(255, 255, 255)';
+canvas.style.textAlign = 'start';
+canvas.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+canvas.style.borderRadius = '0px';
+canvas.style.marginTop = '-527px';
+canvas.style.marginRight = '0px';
+canvas.style.marginBottom = '-527px';
+canvas.style.marginLeft = '0px';
+canvas.style.paddingTop = '0px';
+canvas.style.paddingRight = '0px';
+canvas.style.paddingBottom = '0px';
+canvas.style.paddingLeft = '0px';
+
+// FLORES
+class Flower{
+  constructor(){
+    this.x=Math.random()*canvas.width;
+    this.y=-20;
+    this.size=Math.random()*15+10;
+    this.speed=Math.random()*3+1;
+    this.angle=Math.random()*360;
+    this.rotationSpeed=Math.random()*4-2;
+    const colors=['#FF69B4','#FFB6C1','#FFD700','#ADFF2F','#00FFFF','#FFA500','#FF00FF','#BA55D3','#7FFF00'];
+    this.color=colors[Math.floor(Math.random()*colors.length)];
+  }
+  draw(){
+    ctx.save();
+    ctx.translate(this.x,this.y);
+    ctx.rotate(this.angle*Math.PI/180);
+    ctx.fillStyle=this.color;
+    ctx.beginPath();
+    ctx.moveTo(0,-this.size/2);
+    for(let i=0;i<5;i++){
+      ctx.lineTo(Math.cos((i*144)*Math.PI/180)*this.size/2, -Math.sin((i*144)*Math.PI/180)*this.size/2);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+  update(){ this.y+=this.speed; this.angle+=this.rotationSpeed; }
+}
+
+function animateFlowers(){
+  if(!isFlowerAnimationActive) return; // Detener si no está activo
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let f of flowers){ f.update(); f.draw(); }
+  requestAnimationFrame(animateFlowers);
+}
+
+function stopFlowerAnimation(){
+  isFlowerAnimationActive = false;
+  if(flowerInterval) clearInterval(flowerInterval);
+  flowers = [];
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+// LOVE EFFECT
+function initLoveEffect(){
+  const LOVE_CHARS=["❤","💖","💕","💞","💝"];
+  setInterval(()=>{
+    const love=document.createElement('div');
+    love.className='love-text';
+    love.style.left=`${Math.random()*95}vw`;
+    love.style.animationDuration=`${Math.random()*4+6}s`;
+    love.textContent=LOVE_CHARS[Math.floor(Math.random()*LOVE_CHARS.length)];
+    loveContainer.appendChild(love);
+    setTimeout(()=>love.remove(),10000);
+  },50); // intervalo más rápido
+}
+
+// MATRIX
+function initMatrix(){
+  const LINE_COUNT=30;
+  const MATRIX_TEXT="TE AMO ";
+  // Cambiar la lógica: que las líneas ocupen solo la mitad inferior de la pantalla
+  const startY = window.innerHeight * 0.4; // Empezar al 40% de la pantalla
+  const endY = window.innerHeight * 0.9;   // Terminar al 90% de la pantalla
+  const spacing = (endY - startY) / LINE_COUNT;
+  
+  for(let i=0;i<LINE_COUNT;i++){
+    const line=document.createElement('div');
+    line.className='text-container';
+    line.style.top=`${startY + (spacing * i)}px`; // Posición basada en la mitad inferior
+    line.style.left='10px';
+    line.textContent=MATRIX_TEXT.repeat(window.innerWidth/50);
+    terminal.appendChild(line);
+
+    line.addEventListener('click',()=>explodeText(line));
+  }
+}
+
+// EXPLOSIÓN DE TE AMO
+function explodeText(el){
+  const angle = Math.random()*2*Math.PI;
+  const distance = Math.random()*500+200;
+  el.style.transform=`translate(${Math.cos(angle)*distance}px, ${Math.sin(angle)*distance}px) rotate(${Math.random()*720-360}deg)`;
+  el.style.opacity=0;
+}
+
+yesBtn.addEventListener('click', ()=>{
+  yesBtn.style.display='none';
+  noBtn.style.display='none';
+  container.querySelector('h1').style.display='none';
+  formContainer.style.display='block';
+  regaloBtn.style.display='block';
+
+  // Iniciar animación de flores
+  flowers=[];
+  isFlowerAnimationActive = true;
+  flowerInterval = setInterval(()=>{
+    for(let i=0;i<5;i++) flowers.push(new Flower());
+    if(flowers.length>300) flowers.splice(0,flowers.length-300);
+  },20); // generación más rápida
+  animateFlowers();
+  // Removemos initLoveEffect() de aquí - solo aparecerá al tocar el regalito
+});
+
+noBtn.addEventListener('click', ()=>{
+  yesBtn.style.display='none';
+  noBtn.style.display='none';
+  container.querySelector('h1').style.display='none';
+  formContainer.textContent="Bueno... te quiero mucho, que tengas lindo día :(";
+  formContainer.style.display='block';
+});
+
+regaloBtn.addEventListener('click', ()=>{
+  container.style.display='none';
+  regaloBtn.style.display='none';
+  terminal.style.display='block';
+  
+  // Detener y limpiar las flores antes de mostrar el matrix
+  stopFlowerAnimation();
+  
+  initMatrix();
+  initLoveEffect();
+
+  document.body.addEventListener('click', ()=>{
+    document.querySelectorAll('.text-container').forEach(tc=>explodeText(tc));
+    audioElement.play().catch(()=>{});
+  }, {once:true});
+});
+
+window.addEventListener('resize', ()=>{
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
